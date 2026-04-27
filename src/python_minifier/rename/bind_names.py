@@ -46,139 +46,51 @@ class NameBinder(NodeVisitor):
         return binding
 
     def visit_Name(self, node):
-        if node.id in node.namespace.nonlocal_names:
-            # A nonlocal name does not create a binding.
-            # We will resolve the binding later
-            return
-
-        if isinstance(node.ctx, (ast.Store, ast.Del)):
-            self.get_binding(node.id, node.namespace).add_reference(node)
-
-        if isinstance(node.ctx, ast.Param):
-            binding = self.get_binding(node.id, node.namespace)
-
-            if arg_rename_in_place(node):
-                binding.add_reference(node)
-            else:
-                binding.add_reference(node, reserved=node.id)
-
-                if isinstance(node.namespace, ast.Lambda):
-                    # Lambda function arguments can't be renamed without breaking keyword arguments
-                    binding.disallow_rename()
+        pass
 
     def visit_ClassDef(self, node):
-        if node.name not in node.namespace.nonlocal_names:
-            self.get_binding(node.name, node.namespace).add_reference(node)
-        self.generic_visit(node)
+        pass
 
     def visit_FunctionDef(self, node):
-        if node.name not in node.namespace.nonlocal_names:
-            self.get_binding(node.name, node.namespace).add_reference(node)
-        self.generic_visit(node)
+        pass
 
     def visit_AsyncFunctionDef(self, node):
-        self.visit_FunctionDef(node)
+        pass
 
     def visit_alias(self, node):
-        if node.name == '*':
-            get_global_namespace(node).tainted = True
-
-        root_module = node.name.split('.')[0]
-
-        if root_module == 'timeit':
-            get_global_namespace(node).tainted = True
-
-        if node.asname is not None:
-            if node.asname not in node.namespace.nonlocal_names:
-                self.get_binding(node.asname, node.namespace).add_reference(node)
-        else:
-            # This binds the root module only for a dotted import
-
-            if root_module not in node.namespace.nonlocal_names:
-                binding = self.get_binding(root_module, node.namespace)
-                binding.add_reference(node)
-
-                if '.' in node.name:
-                    binding.disallow_rename()
+        pass
 
     def visit_arguments(self, node):
         # varargs, kwarg can't be nonlocal
-        if isinstance(node.vararg, str):
-            binding = self.get_binding(node.vararg, node.namespace)
-            binding.add_reference(node)
-
-        if isinstance(node.kwarg, str):
-            binding = self.get_binding(node.kwarg, node.namespace)
-            binding.add_reference(node)
-
-        self.generic_visit(node)
+        pass
 
     def visit_arg(self, node):
         # Args can't be nonlocal
-        binding = self.get_binding(node.arg, node.namespace)
-
-        if arg_rename_in_place(node):
-            binding.add_reference(node)
-        else:
-            binding.add_reference(node, reserved=node.arg)
-
-            if isinstance(node.namespace, ast.Lambda):
-                # Lambda function arguments can't be renamed without breaking keyword arguments
-                binding.disallow_rename()
-
-        self.generic_visit(node)
+        pass
 
     def visit_ExceptHandler(self, node):
-        if node.name is not None:
-            if isinstance(node.name, str) and node.name not in node.namespace.nonlocal_names:
-                # python 3
-                self.get_binding(node.name, node.namespace).add_reference(node)
-            else:
-                # In python 2 the name is a Name node,
-                # which will be visited by generic_visit
-                pass
-
-        self.generic_visit(node)
+        pass
 
     def visit_Global(self, node):
-        for name in node.names:
-            self.get_binding(name, node.namespace).add_reference(node)
+        pass
 
     def visit_MatchAs(self, node):
-        if node.name is not None and node.name not in node.namespace.nonlocal_names:
-            self.get_binding(node.name, node.namespace).add_reference(node)
-
-        self.generic_visit(node)
+        pass
 
     def visit_MatchStar(self, node):
-        if node.name is not None and node.name not in node.namespace.nonlocal_names:
-            self.get_binding(node.name, node.namespace).add_reference(node)
-
-        self.generic_visit(node)
+        pass
 
     def visit_MatchMapping(self, node):
-        if node.rest is not None and node.rest not in node.namespace.nonlocal_names:
-            self.get_binding(node.rest, node.namespace).add_reference(node)
-
-        self.generic_visit(node)
+        pass
 
     def visit_TypeVar(self, node):
-        if node.name not in node.namespace.nonlocal_names:
-            self.get_binding(node.name, node.namespace).add_reference(node)
-
-        get_global_namespace(node.namespace).preserved.add(node.name)
+        pass
 
     def visit_TypeVarTuple(self, node):
-        if node.name not in node.namespace.nonlocal_names:
-            self.get_binding(node.name, node.namespace).add_reference(node)
-
-        get_global_namespace(node.namespace).preserved.add(node.name)
+        pass
 
     def visit_ParamSpec(self, node):
-        if node.name not in node.namespace.nonlocal_names:
-            self.get_binding(node.name, node.namespace).add_reference(node)
-
-        get_global_namespace(node.namespace).preserved.add(node.name)
+        pass
 
 
 def bind_names(module):

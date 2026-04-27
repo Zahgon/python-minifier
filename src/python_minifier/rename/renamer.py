@@ -14,14 +14,7 @@ def all_bindings(node):
     :rtype: Iterable[ast.AST, Binding]
 
     """
-
-    if is_namespace(node):
-        for binding in node.bindings:
-            yield node, binding
-
-    for child in ast.iter_child_nodes(node):
-        for namespace, binding in all_bindings(child):
-            yield namespace, binding
+    pass
 
 
 def sorted_bindings(module):
@@ -33,12 +26,7 @@ def sorted_bindings(module):
     :rtype: Iterable[ast.AST, Binding]
 
     """
-
-    def comp(tup):
-        _namespace, binding = tup
-        return binding.new_mention_count()
-
-    return sorted(all_bindings(module), key=comp, reverse=True)
+    pass
 
 
 def reservation_scope(namespace, binding):
@@ -54,15 +42,7 @@ def reservation_scope(namespace, binding):
     :rtype: set[ast.AST]
 
     """
-
-    namespaces = {namespace}
-
-    for node in binding.references:
-        while node is not namespace:
-            namespaces.add(node.namespace)
-            node = node.namespace
-
-    return namespaces
+    pass
 
 
 def add_assigned(node):
@@ -73,12 +53,7 @@ def add_assigned(node):
     :type node: :class:`ast.Module`
 
     """
-
-    if is_namespace(node):
-        node.assigned_names = set()
-
-    for child in ast.iter_child_nodes(node):
-        add_assigned(child)
+    pass
 
 
 def reserve_name(name, reservation_scope):
@@ -90,9 +65,7 @@ def reserve_name(name, reservation_scope):
     :type reservation_scope: Iterable[:class:`ast.AST`]
 
     """
-
-    for namespace in reservation_scope:
-        namespace.assigned_names.add(name)
+    pass
 
 
 class UniqueNameAssigner(object):
@@ -107,7 +80,7 @@ class UniqueNameAssigner(object):
         self.names = []
 
     def available_name(self):
-        return next(self.name_generator)
+        pass
 
     def __call__(self, module):
         assert isinstance(module, ast.Module)
@@ -137,24 +110,13 @@ class NameAssigner(object):
         self.names = []
 
     def iter_names(self):
-        for name in self.names:
-            yield name
-
-        while True:
-            name = next(self.name_generator)
-            self.names.append(name)
-            yield name
+        pass
 
     def available_name(self, reservation_scope, prefix=''):
         """
         Search for the first name that is not in reservation scope
         """
-
-        for name in self.iter_names():
-            if self.is_available(prefix + name, reservation_scope):
-                return prefix + name
-
-        return None
+        pass
 
     def is_available(self, name, reservation_scope):
         """
@@ -166,8 +128,7 @@ class NameAssigner(object):
         :rtype: bool
 
         """
-
-        return all(name not in namespace.assigned_names for namespace in reservation_scope)
+        pass
 
     def __call__(self, module, prefix_globals, reserved_globals=None):
         assert isinstance(module, ast.Module)
@@ -183,24 +144,7 @@ class NameAssigner(object):
                 module.assigned_names.add(name)
 
         def should_rename(binding, name, scope):
-            if binding.should_rename(name):
-                return True
-
-            # It's no longer efficient to do this rename
-
-            if isinstance(binding, NameBinding):
-                # Check that the original name is still available
-
-                if binding.reserved == binding.name:
-                    # We already reserved it (this is probably an arg)
-                    return False
-
-                if not self.is_available(binding.name, scope):
-                    # The original name has already been assigned to another binding,
-                    # so we need to rename this anyway.
-                    return True
-
-            return False
+            pass
 
         for namespace, binding in sorted_bindings(module):
             scope = reservation_scope(namespace, binding)

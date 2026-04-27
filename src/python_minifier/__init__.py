@@ -267,11 +267,4 @@ def awslambda(source, filename=None, entrypoint=None):
     :rtype: str
 
     """
-
-    rename_globals = True
-    if entrypoint is None:
-        rename_globals = False
-
-    return minify(
-        source, filename, remove_literal_statements=True, rename_globals=rename_globals, preserve_globals=[entrypoint],
-    )
+    pass

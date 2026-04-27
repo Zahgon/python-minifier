@@ -69,12 +69,7 @@ class Delimiter(object):
 
     def new_item(self):
         """Add a new item to the delimited group."""
-        if self._first:
-            self._first = False
-            if self._context_manager and self._add_parens:
-                self._terminal_printer.delimiter('(')
-        else:
-            self._terminal_printer.delimiter(self._delimiter)
+        pass
 
 
 class TokenPrinter(object):
@@ -110,13 +105,7 @@ class TokenPrinter(object):
 
     def identifier(self, name):
         """Add an identifier to the output code."""
-        assert isinstance(name, str)
-
-        if self.previous_token in [TokenTypes.Identifier, TokenTypes.Keyword, TokenTypes.SoftKeyword, TokenTypes.NumberLiteral]:
-            self.delimiter(' ')
-
-        self._code += name
-        self.previous_token = TokenTypes.Identifier
+        pass
 
     def keyword(self, kw):
         """Add a keyword to the output code."""
@@ -145,51 +134,19 @@ class TokenPrinter(object):
 
     def stringliteral(self, value):
         """Add a string literal to the output code."""
-        s = repr(value)
-
-        if sys.version_info < (3, 0) and self.unicode_literals:
-            if s[0] == 'u':
-                # Remove the u prefix since literals are unicode by default
-                s = s[1:]
-            else:
-                # Add a b prefix to indicate it is NOT unicode
-                s = 'b' + s
-
-        if len(s) > 0 and s[0].isalpha() and self.previous_token in [TokenTypes.Identifier, TokenTypes.Keyword, TokenTypes.SoftKeyword]:
-            self.delimiter(' ')
-
-        self._code += s
-        self.previous_token = TokenTypes.NonNumberLiteral
+        pass
 
     def bytesliteral(self, value):
         """Add a bytes literal to the output code."""
-        s = repr(value)
-
-        if len(s) > 0 and s[0].isalpha() and self.previous_token in [TokenTypes.Identifier, TokenTypes.Keyword, TokenTypes.SoftKeyword]:
-            self.delimiter(' ')
-
-        self._code += s
-        self.previous_token = TokenTypes.NonNumberLiteral
+        pass
 
     def fstring(self, s):
         """Add an f-string to the output code."""
-        assert isinstance(s, str)
-
-        if self.previous_token in [TokenTypes.Identifier, TokenTypes.Keyword, TokenTypes.SoftKeyword]:
-            self.delimiter(' ')
-
-        self._code += s
-        self.previous_token = TokenTypes.NonNumberLiteral
+        pass
 
     def tstring(self, s):
         """Add a template string (t-string) to the output code."""
-        assert isinstance(s, str)
-
-        if self.previous_token in [TokenTypes.Identifier, TokenTypes.Keyword, TokenTypes.SoftKeyword]:
-            self.delimiter(' ')
-
-        self._code += s
-        self.previous_token = TokenTypes.NonNumberLiteral
+        pass
 
     def delimiter(self, d):
         """Add a delimiter to the output code."""
@@ -206,113 +163,35 @@ class TokenPrinter(object):
 
     def operator(self, o):
         """Add an operator to the output code."""
-        assert o in [
-            '+', '-', '*', '**', '/', '//', '%', '@',
-            '<<', '>>', '&', '|', '^', '~', ':=',
-            '<', '>', '<=', '>=', '==', '!='
-        ]
-
-        self._code += o
-        self.previous_token = TokenTypes.Operator
+        pass
 
     def integer(self, v):
         """Add an integer to the output code."""
-
-        s = repr(v)
-        h = hex(v)
-
-        if self.previous_token == TokenTypes.SoftKeyword:
-            self.delimiter(' ')
-        elif self.previous_token in [TokenTypes.Identifier, TokenTypes.Keyword]:
-            self.delimiter(' ')
-
-        self._code += h if len(h) < len(s) else s
-
-        self.previous_token = TokenTypes.NumberLiteral
+        pass
 
     def imagnumber(self, value):
         """Add a complex number to the output code."""
-        assert isinstance(value, complex)
-
-        s = repr(value)
-
-        if s in ['infj', 'inf*j']:
-            s = '1e999j'
-        elif s in ['-infj', '-inf*j']:
-            s = '-1e999j'
-
-        if self.previous_token == TokenTypes.SoftKeyword:
-            self.delimiter(' ')
-        elif self.previous_token in [TokenTypes.Identifier, TokenTypes.Keyword]:
-            self.delimiter(' ')
-
-        self._code += s
-
-        self.previous_token = TokenTypes.NumberLiteral
+        pass
 
     def floatnumber(self, v):
         """Add a float to the output code."""
-        assert isinstance(v, float)
-
-        s = repr(v)
-
-        s = s.replace('e+', 'e')
-
-        add_e = re.match(r'^(\d+?)(0+).0$', s)
-        if add_e:
-            s = add_e.group(1) + 'e' + str(len(add_e.group(2)))
-
-        if s == 'inf':
-            s = '1e999'
-        elif s == '-inf':
-            s = '-1e999'
-        elif s.startswith('0.'):
-            s = s[1:]
-        elif s.startswith('-0.'):
-            s = '-' + s[2:]
-        elif s.endswith('.0'):
-            s = s[:-1]
-
-        if self.previous_token == TokenTypes.SoftKeyword:
-            self.delimiter(' ')
-        elif self.previous_token in [TokenTypes.Identifier, TokenTypes.Keyword]:
-            self.delimiter(' ')
-
-        self._code += s
-
-        self.previous_token = TokenTypes.NumberLiteral
+        pass
 
     def newline(self):
         """ Add a newline to the code. """
-        if self._code == '':
-            return
-
-        self._code = self._code.rstrip('\n\t;')
-        self._code += '\n'
-        self._code += '\t' * self.indent
-
-        self.previous_token = TokenTypes.NewLine
+        pass
 
     def enter_block(self):
         """Enter a new block, indenting the code."""
-        self.indent += 1
-        self.newline()
+        pass
 
     def leave_block(self):
         """Leave a block, un-indenting the code."""
-        self.indent -= 1
-        self.newline()
+        pass
 
     def end_statement(self):
         """ End a statement with a newline, or a semi-colon if it saves characters. """
-
-        if self.indent == 0 and not self._prefer_single_line:
-            self.newline()
-        else:
-            if self._code[-1] != ';':
-                self._code += ';'
-
-        self.previous_token = TokenTypes.EndStatement
+        pass
 
     def append(self, code, token_type):
         """ Append arbitrary string to the output."""

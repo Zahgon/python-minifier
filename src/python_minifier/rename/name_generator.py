@@ -7,13 +7,7 @@ from python_minifier.rename.util import builtins
 
 
 def random_generator(length=40):
-    valid_first = string.ascii_uppercase + string.ascii_lowercase
-    valid_rest = string.digits + valid_first + '_'
-
-    while True:
-        first = [random.choice(valid_first)]
-        rest = [random.choice(valid_rest) for i in range(length - 1)]
-        yield ''.join(first + rest)
+    pass
 
 
 def name_generator():

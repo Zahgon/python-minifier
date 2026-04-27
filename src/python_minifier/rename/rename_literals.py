@@ -40,14 +40,11 @@ class HoistedBinding(Binding):
         return hash(repr(self.value))
 
     def set_local_namespace(self, node):
-        self._local_namespace = node
+        pass
 
     @property
     def value(self):
-        if is_constant_node(self._value_node, (ast.Str, ast.Bytes)):
-            return self._value_node.s
-        else:
-            return self._value_node.value
+        pass
 
     def __repr__(self):
         return self.__class__.__name__ + '(value=%r)' % self.value
@@ -55,15 +52,15 @@ class HoistedBinding(Binding):
     def new_mention_count(self):
         # All mentions must be literals, which would be replaced
         # Plus an Assign with the new name
-        return len(self.references) + 1
+        pass
 
     def old_mention_count(self):
         # For hoisted bindings, the old 'name' is the literal
         # It would be mentioned once, in the Assign
-        return 1
+        pass
 
     def additional_byte_cost(self):
-        return 2  # '=' + '\n'
+        pass
 
     def rename(self, new_name):
 
@@ -80,10 +77,7 @@ class HoistedBinding(Binding):
         self._name = new_name
 
     def should_rename(self, new_name):
-        current_cost = len(self.references) * len(repr(self.value))
-        rename_cost = (self.old_mention_count() * len(repr(self.value))) + ((self.new_mention_count()) * len(new_name)) + self.additional_byte_cost()
-
-        return rename_cost <= current_cost
+        pass
 
 
 class HoistedValue(object):
@@ -155,42 +149,14 @@ class HoistLiterals(NodeVisitor):
         :rtype: list[ast.AST]
 
         """
-
-        path = []
-
-        while True:
-            namespace = self.nearest_function_namespace(node)
-            path.insert(0, namespace)
-
-            if isinstance(namespace, ast.Module):
-                break
-
-            node = namespace
-
-        return path
+        pass
 
     def common_path(self, n1_path, n2_path):
 
-        path = []
-        for n1_step, n2_step in zip(n1_path, n2_path):
-            if n1_step is not n2_step:
-                return path
-            path.append(n1_step)
-        return path
+        pass
 
     def place_bindings(self):
-        for binding in self._hoisted.values():
-
-            namespace_path = []
-
-            for node in binding.references:
-                if not namespace_path:
-                    namespace_path = self.namespace_path(node)
-                else:
-                    namespace_path = self.common_path(namespace_path, self.namespace_path(node))
-
-            namespace_path[-1].bindings.append(binding)
-            binding.set_local_namespace(namespace_path[-1])
+        pass
 
     def get_binding(self, value, node):
         hoisted_value = HoistedValue(value)
@@ -203,55 +169,27 @@ class HoistLiterals(NodeVisitor):
 
     def visit_Str(self, node):
 
-        if isinstance(get_parent(node), ast.Expr):
-            # This is literal statement
-            # The RemoveLiteralStatements transformer must have left it here, so ignore it.
-            return
-
-        self.get_binding(node.s, node).add_reference(node)
+        pass
 
     def visit_Bytes(self, node):
-        self.visit_Str(node)
+        pass
 
     def visit_JoinedStr(self, node):
-        for v in node.values:
-            if is_constant_node(v, ast.Str):
-                # Can't hoist this!
-                continue
-            self.visit(v)
+        pass
 
     def visit_TemplateStr(self, node):
-        for v in node.values:
-            if is_constant_node(v, ast.Str):
-                # Can't hoist string literals that are part of the template
-                continue
-            self.visit(v)
+        pass
 
     def visit_NameConstant(self, node):
-        self.get_binding(node.value, node).add_reference(node)
+        pass
 
     def visit_match_case(self, node):
         # Can't hoist literals in a pattern
 
-        if node.guard is not None:
-            self.visit(node.guard)
-
-        for n in node.body:
-            self.visit(n)
+        pass
 
     def visit_Assign(self, node):
-        if not self._ignore_slots:
-            return self.generic_visit(node)
-
-        if not isinstance(node.namespace, ast.ClassDef):
-            return self.generic_visit(node)
-
-        for target in node.targets:
-            if isinstance(target, ast.Name) and target.id == '__slots__':
-                # This is a __slots__ assignment, don't hoist the literals
-                return None
-
-        return self.generic_visit(node)
+        pass
 
 
 def rename_literals(module):

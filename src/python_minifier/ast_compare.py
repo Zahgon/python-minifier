@@ -15,15 +15,7 @@ class CompareError(RuntimeError):
         return 'NodeError(%r, %r)' % (self.lnode, self.rnode)
 
     def namespace(self, node):
-        if hasattr(node, 'namespace'):
-            if isinstance(node.namespace, (ast.FunctionDef, ast.ClassDef, ast.AsyncFunctionDef)):
-                return self.namespace(node.namespace) + '.' + node.namespace.name
-            elif isinstance(node.namespace, ast.Module):
-                return ''
-            else:
-                return repr(node.namespace.__class__)
-
-        return None
+        pass
 
     def __str__(self):
         error = ''

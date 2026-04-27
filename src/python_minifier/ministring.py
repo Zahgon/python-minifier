@@ -47,69 +47,10 @@ class MiniString(object):
         return s
 
     def to_short(self):
-        s = ''
-
-        escaped = {
-            '\n': BACKSLASH + 'n',
-            '\\': BACKSLASH + BACKSLASH,
-            '\a': BACKSLASH + 'a',
-            '\b': BACKSLASH + 'b',
-            '\f': BACKSLASH + 'f',
-            '\r': BACKSLASH + 'r',
-            '\t': BACKSLASH + 't',
-            '\v': BACKSLASH + 'v',
-            '\0': BACKSLASH + 'x00',
-            self.quote: BACKSLASH + self.quote,
-        }
-
-        for c in self._s:
-            if c in escaped:
-                s += escaped[c]
-            else:
-                if self.safe_mode:
-                    unicode_value = ord(c)
-                    if unicode_value <= 0x7F:
-                        s += c
-                    elif unicode_value <= 0xFFFF:
-                        s += BACKSLASH + 'u' + format(unicode_value, '04x')
-                    else:
-                        s += BACKSLASH + 'U' + format(unicode_value, '08x')
-                else:
-                    s += c
-
-        return s
+        pass
 
     def to_long(self):
-        s = ''
-
-        escaped = {
-            '\\': BACKSLASH + BACKSLASH,
-            '\a': BACKSLASH + 'a',
-            '\b': BACKSLASH + 'b',
-            '\f': BACKSLASH + 'f',
-            '\r': BACKSLASH + 'r',
-            '\t': BACKSLASH + 't',
-            '\v': BACKSLASH + 'v',
-            '\0': BACKSLASH + 'x00',
-            self.quote[0]: BACKSLASH + self.quote[0],
-        }
-
-        for c in self._s:
-            if c in escaped:
-                s += escaped[c]
-            else:
-                if self.safe_mode:
-                    unicode_value = ord(c)
-                    if unicode_value <= 0x7F:
-                        s += c
-                    elif unicode_value <= 0xFFFF:
-                        s += BACKSLASH + 'u' + format(unicode_value, '04x')
-                    else:
-                        s += BACKSLASH + 'U' + format(unicode_value, '08x')
-                else:
-                    s += c
-
-        return s
+        pass
 
 
 class MiniBytes(object):
@@ -145,35 +86,7 @@ class MiniBytes(object):
         return s
 
     def to_short(self):
-        b = ''
-
-        for c in self._b:
-            if c == b'\\':
-                b += BACKSLASH
-            elif c == b'\n':
-                b += BACKSLASH + 'n'
-            elif c == self.quote:
-                b += BACKSLASH + self.quote
-            else:
-                if c >= 128:
-                    b += BACKSLASH + chr(c)
-                else:
-                    b += chr(c)
-
-        return b
+        pass
 
     def to_long(self):
-        b = ''
-
-        for c in self._b:
-            if c == b'\\':
-                b += BACKSLASH
-            elif c == self.quote:
-                b += BACKSLASH + self.quote
-            else:
-                if c >= 128:
-                    b += BACKSLASH + chr(c)
-                else:
-                    b += chr(c)
-
-        return b
+        pass
